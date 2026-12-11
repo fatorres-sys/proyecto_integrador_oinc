@@ -1,0 +1,32 @@
+{% extends 'layout.html' %}
+
+{% block title %}Página en Construcción - Portal OINC{% endblock %}
+
+{% block body %}
+<div class="container vh-100 d-flex justify-content-center align-items-center text-center">
+    <div class="col-md-8">
+        <div class="mb-4">
+            <img src="https://www.gstatic.com/youtube/src/web/htdocs/img/monkey.png" 
+                 alt="En construcción" 
+                 class="img-fluid" 
+                 style="max-width: 250px; opacity: 0.8;">
+        </div>
+        
+        <h1 class="display-4 text-primary">¡OINC! Página en proceso</h1>
+        <p class="lead text-muted">
+            Esta sección (Usuarios o Crear Lote) todavía se está cocinando en nuestra granja digital. 
+            Disculpa las molestias, estamos trabajando para habilitarla pronto.
+        </p>
+
+        <div class="mt-4">
+            <a href="{{ url_for('lotes') }}" class="btn btn-primary btn-lg shadow-sm">
+                <i class="bi bi-arrow-left"></i> Volver al Panel de Lotes
+            </a>
+        </div>
+
+        <div class="mt-5">
+            <small class="text-muted">Error 404 - Sección no disponible temporalmente</small>
+        </div>
+    </div>
+</div>
+{% endblock %}

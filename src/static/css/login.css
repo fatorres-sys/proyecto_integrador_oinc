@@ -1,0 +1,62 @@
+/* src/static/css/login.css */
+
+body {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    height: 100vh;
+}
+
+.form-signin {
+    max-width: 400px;
+    margin: auto;
+    border: none;
+    border-radius: 15px;
+    box-shadow: 0px 10px 30px rgba(0, 0, 0, 0.3) !important;
+    transition: transform 0.3s ease;
+}
+
+/* --- SOLUCIÓN AL TEXTO INVISIBLE --- */
+.form-control {
+    color: #212529 !important; /* Fuerza texto oscuro (Gris casi negro) */
+    background-color: #ffffff !important; /* Fondo blanco sólido para el input */
+    border: 1px solid #ced4da;
+}
+
+/* Asegura que al hacer clic (foco) el texto siga siendo negro */
+.form-control:focus {
+    color: #000000 !important;
+    background-color: #fff !important;
+    border-color: #3b5998;
+    box-shadow: 0 0 0 0.25rem rgba(59, 89, 152, 0.25);
+}
+
+.form-floating > label {
+    color: #495057 !important; /* Color gris oscuro para el label flotante */
+}
+/* ----------------------------------- */
+
+.form-signin:hover {
+    transform: translateY(-5px);
+}
+
+.btn-primary {
+    background-color: #3b5998;
+    border: none;
+    padding: 12px;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.btn-primary:hover {
+    background-color: #2d4373;
+    box-shadow: 0px 5px 15px rgba(59, 89, 152, 0.4);
+}
+
+.alert {
+    font-size: 0.9rem;
+    border-radius: 10px;
+}
+
+.text-muted {
+    font-size: 0.85rem;
+}

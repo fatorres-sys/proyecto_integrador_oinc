@@ -1,0 +1,43 @@
+{% extends 'layout.html' %}
+
+{% block title %}Iniciar Sesión - Portal OINC{% endblock %}
+
+{% block customCSS %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="container vh-100 d-flex justify-content-center align-items-center">
+    <div class="col-md-6 col-lg-4">
+        
+        <form class="form-signin p-4 shadow rounded bg-white" action="{{ url_for('login') }}" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            
+            <div class="text-center">
+                <img class="mb-3" src="{{ url_for('static', filename='img/logo.png') }}" alt="Logo OINC" width="120">
+            </div>
+
+            <h4 class="text-center mb-4 text-primary">Gestión de Lotes</h4>     
+
+            <div class="form-floating mb-3">
+                <input type="email" class="form-control" name="username" id="username" placeholder="nombre@ejemplo.com" required autocomplete="off">
+                <label for="username">Correo electrónico</label>
+            </div>
+
+            <div class="form-floating mb-4">
+                <input type="password" class="form-control" name="password" id="password" placeholder="Contraseña" required>
+                <label for="password">Contraseña</label>
+            </div>
+
+            <button class="w-100 btn btn-lg btn-primary shadow-sm" type="submit">
+                Ingresar al Portal
+            </button>
+
+            <div class="text-center mt-4">
+                <p class="text-muted mb-0">&copy; 2024 Sistema OINC</p>
+                <small class="text-muted">Planta de Beneficio V1.0</small>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

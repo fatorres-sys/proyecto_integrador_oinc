@@ -1,0 +1,80 @@
+{% extends 'layout.html' %}
+
+{% block title %}Panel de Lotes - Portal OINC{% endblock %}
+
+{% block body %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card shadow border-0 mb-4">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="text-primary mb-0">📋 Panel de Gestión de Lotes</h2>
+                    <a href="{{ url_for('exportar_lotes') }}" class="btn btn-info text-white">
+            <i class="bi bi-file-earmark-excel"></i> Exportar Excel
+        </a>
+                    <a href="{{ url_for('crear_lote') }}" class="btn btn-success">
+    <i class="bi bi-plus-circle"></i> Nuevo Lote
+</a>
+                </div>
+                <p class="lead">Bienvenido, <strong>{{ session['nombre'] }}</strong>. Gestión actual de ingresos de planta.</p>
+                <hr>
+                
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Número Lote</th>
+                                <th>Propietario</th>
+                                <th>Granja</th>
+                                <th>Fecha Ingreso</th>
+                                <th>Hora</th>
+                                <th>Cant. Cerdos</th>
+                                <th>Peso (kg)</th>
+                                <th>Placa</th>
+                                <th>Conductor</th>
+                                <th>Observaciones</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if lotes_data %}
+                                {% for lote in lotes_data %}
+                                <tr>
+                                    <td><span class="badge bg-secondary">{{ lote[0] }}</span></td>
+                                    <td>{{ lote[1] }}</td>
+                                    <td>{{ lote[2] }}</td>
+                                    <td>{{ lote[3] }}</td>
+                                    <td>{{ lote[4] }}</td>
+                                    <td>{{ lote[5] }}</td>
+                                    <td>{{ "{:,.2f}".format(lote[6]) if lote[6] else '0.00' }}</td>
+                                    <td>{{ lote[7] }}</td>
+                                    <td>{{ lote[8] }}</td>
+                                    <td><small>{{ lote[9] if lote[9] else 'Sin observaciones' }}</small></td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm">                                            
+                                           <a href="{{ url_for('crear_lote', id=lote[0]) }}" class="btn btn-outline-warning" title="Editar registro">
+    Editar
+</a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="11" class="text-center text-muted py-4">
+                                        No se encontraron lotes registrados en el sistema.
+                                    </td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="alert alert-info mt-3 py-2">
+                    <small>Sesión iniciada como: <strong>{{ 'Administrador' if session['rol'] == 1 else 'Usuario' }}</strong></small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

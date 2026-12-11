@@ -1,0 +1,60 @@
+services:
+  # Servicio de Base de Datos (MySQL)
+  db:
+    image: mysql:8
+    container_name: oinc_mysql_db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: oinc_db
+    ports:
+      - "3307:3306"
+    volumes:
+      # Persistencia de datos para no perder la info al apagar el contenedor
+      - db_data:/var/lib/mysql
+      # Mapeo del archivo SQL inicial a la carpeta de ejecución de MySQL 
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Interfaz gráfica para gestionar la BD (Opcional pero recomendado)
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: oinc_phpmyadmin
+    restart: always
+    environment:
+      PMA_HOST: db
+      MYSQL_ROOT_PASSWORD: rootpassword
+    ports:
+      - "8081:80"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # Aplicación Web (Flask)
+  web:
+    build: .
+    container_name: oinc_flask_app
+    restart: always
+    ports:
+      - "5002:5000"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      # Estas variables las leerá tu config.py
+      MYSQL_HOST: db
+      MYSQL_USER: root
+      MYSQL_PASSWORD: rootpassword
+      MYSQL_DB: oinc_db
+      SECRET_KEY: "6f92a4e28c7b4d1a5e3f9a2b8c4d7e1f9a0b3c6d5e8f2a1b9c4d7e2f1a0b3c5" #cifrar las cookies de sesión. Sin ella, Flask no puede recordar quién ha iniciado sesión
+      # Configuración de Flask
+      FLASK_APP: src/app.py 
+      FLASK_ENV: development
+      FLASK_DEBUG: 1
+
+volumes:
+  db_data:
