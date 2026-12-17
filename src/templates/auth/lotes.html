@@ -12,11 +12,19 @@
                     <a href="{{ url_for('exportar_lotes') }}" class="btn btn-info text-white">
             <i class="bi bi-file-earmark-excel"></i> Exportar Excel
         </a>
+                    {% if session['rol'] in [1, 2] %}
                     <a href="{{ url_for('crear_lote') }}" class="btn btn-success">
     <i class="bi bi-plus-circle"></i> Nuevo Lote
 </a>
+                    {% endif %}
                 </div>
                 <p class="lead">Bienvenido, <strong>{{ session['nombre'] }}</strong>. Gestión actual de ingresos de planta.</p>
+                <form method="GET" action="{{ url_for('lotes') }}" class="d-flex gap-2 mb-2">
+                    <input type="text" name="buscar" class="form-control" value="{{ buscar }}"
+                           placeholder="Buscar por número, propietario o granja">
+                    <button type="submit" class="btn btn-primary">Buscar</button>
+                    <a href="{{ url_for('lotes') }}" class="btn btn-secondary">Limpiar</a>
+                </form>
                 <hr>
                 
                 <div class="table-responsive">
@@ -51,11 +59,18 @@
                                     <td>{{ lote[8] }}</td>
                                     <td><small>{{ lote[9] if lote[9] else 'Sin observaciones' }}</small></td>
                                     <td>
-                                        <div class="btn-group btn-group-sm">                                            
-                                           <a href="{{ url_for('crear_lote', id=lote[0]) }}" class="btn btn-outline-warning" title="Editar registro">
-    Editar
-</a>
+                                        {% if session['rol'] == 1 %}
+                                        <div class="d-flex flex-column gap-1">
+                                            <a href="{{ url_for('crear_lote', id=lote[0]) }}" class="btn btn-warning btn-sm">Editar</a>
+                                            <form method="POST" action="{{ url_for('eliminar_lote', id=lote[0]) }}"
+                                                  onsubmit="return confirm('¿Seguro que desea eliminar el lote {{ lote[0] }}?');">
+                                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                                <button type="submit" class="btn btn-danger btn-sm">Eliminar</button>
+                                            </form>
                                         </div>
+                                        {% else %}
+                                        <small>Solo consulta</small>
+                                        {% endif %}
                                     </td>
                                 </tr>
                                 {% endfor %}
@@ -71,7 +86,7 @@
                 </div>
 
                 <div class="alert alert-info mt-3 py-2">
-                    <small>Sesión iniciada como: <strong>{{ 'Administrador' if session['rol'] == 1 else 'Usuario' }}</strong></small>
+                    <small>Sesión iniciada como: <strong>{{ {1: 'Administrador', 2: 'Jefe de Planta', 3: 'Veterinario'}.get(session['rol'], 'Usuario') }}</strong></small>
                 </div>
             </div>
         </div>

@@ -65,9 +65,9 @@ INSERT IGNORE INTO roles (id, nombre_rol, descripcion) VALUES
 -- Usuarios con HASHES REALES (Contraseña para todos: admin123)
 -- Generados con pbkdf2:sha256 (el estándar de Flask/Werkzeug)
 INSERT INTO usuarios (correo_electronico, hash_password, nombre_completo, id_rol) VALUES
-('admin@oinc.com', 'pbkdf2:sha256:260000$fiRyeVmApEki8uvm$40d93cdea3f941010f3eedfafd228db15c41810ce625a691ff8cb2491300b010', 'Fabio Torres', 1), -- id_rol 1 = admin
-('user1@test.com', 'pbkdf2:sha256:260000$fiRyeVmApEki8uvm$40d93cdea3f941010f3eedfafd228db15c41810ce625a691ff8cb2491300b010', 'Antonio Pastrana', 2), -- id_rol 2 = Jefe de Planta
-('user2@test.com', 'pbkdf2:sha256:260000$fiRyeVmApEki8uvm$40d93cdea3f941010f3eedfafd228db15c41810ce625a691ff8cb2491300b010', 'Nicolas Torres Carvajal', 3); -- id_rol 3 = Veterinario
+('admin@oinc.com', 'pbkdf2:sha256:260000$PN6rXHdY802vfJ1v$e282d633c10684720caba0e1da5d29275741582521427180b77195ea410bea7a', 'Fabio Torres', 1), -- id_rol 1 = admin
+('user1@test.com', 'pbkdf2:sha256:260000$PN6rXHdY802vfJ1v$e282d633c10684720caba0e1da5d29275741582521427180b77195ea410bea7a', 'Antonio Pastrana', 2), -- id_rol 2 = Jefe de Planta
+('user2@test.com', 'pbkdf2:sha256:260000$PN6rXHdY802vfJ1v$e282d633c10684720caba0e1da5d29275741582521427180b77195ea410bea7a', 'Nicolas Torres Carvajal', 3); -- id_rol 3 = Veterinario
 
 -- Lotes de ejemplo
 INSERT IGNORE INTO lotes (numero_lote, propietario, granja, fecha_ingreso, hora_ingreso, cantidad_cerdos, peso_lote, placa_vehiculo, nombre_conductor, observaciones, id_usuario) VALUES

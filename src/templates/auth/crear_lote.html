@@ -1,16 +1,16 @@
 {% extends 'layout.html' %}
 
-{% block title %}Registrar Nuevo Lote - Portal OINC{% endblock %}
+{% block title %}{{ 'Editar Lote' if lote else 'Registrar Nuevo Lote' }} - Portal OINC{% endblock %}
 
 {% block body %}
 <div class="row justify-content-center">
     <div class="col-md-10">
         <div class="card shadow border-0">
             <div class="card-header bg-primary text-white p-3">
-                <h4 class="mb-0"><i class="bi bi-plus-square"></i> Registro de Ingreso de Lote</h4>
+                <h4 class="mb-0"><i class="bi bi-plus-square"></i> {{ 'Editar Lote ' ~ lote[0] if lote else 'Registro de Ingreso de Lote' }}</h4>
             </div>
             <div class="card-body p-4">
-                <form action="{{ url_for('crear_lote') }}" method="POST">
+                <form action="{{ url_for('crear_lote', id=lote[0]) if lote else url_for('crear_lote') }}" method="POST">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 <div class="row">
     <h5 class="text-secondary border-bottom pb-2 mb-3">Información del Lote</h5>
@@ -40,7 +40,7 @@
     <div class="col-md-3 mb-3">
         <label for="hora_ingreso" class="form-label">Hora de Ingreso</label>
         <input type="time" class="form-control" id="hora_ingreso" name="hora_ingreso" 
-               value="{{ lote[4] if lote else '' }}">
+               value="{{ lote[4] if lote and lote[4] else '' }}">
     </div>
     <div class="col-md-3 mb-3">
         <label for="cantidad_cerdos" class="form-label">Cantidad de Cerdos</label>
@@ -50,31 +50,31 @@
     <div class="col-md-3 mb-3">
         <label for="peso_lote" class="form-label">Peso Total Lote (kg)</label>
         <input type="number" step="0.01" class="form-control" id="peso_lote" name="peso_lote" 
-               value="{{ lote[6] if lote else '' }}">
+               value="{{ lote[6] if lote and lote[6] is not none else '' }}">
     </div>
 
     <h5 class="text-secondary border-bottom pb-2 mb-3 mt-3">Información de Transporte</h5>
     <div class="col-md-4 mb-3">
         <label for="placa_vehiculo" class="form-label">Placa del Vehículo</label>
         <input type="text" class="form-control" id="placa_vehiculo" name="placa_vehiculo" 
-               value="{{ lote[7] if lote else '' }}" maxlength="6">
+               value="{{ lote[7] if lote and lote[7] else '' }}" maxlength="6">
     </div>
     <div class="col-md-8 mb-3">
         <label for="nombre_conductor" class="form-label">Nombre del Conductor</label>
         <input type="text" class="form-control" id="nombre_conductor" name="nombre_conductor" 
-               value="{{ lote[8] if lote else '' }}">
+               value="{{ lote[8] if lote and lote[8] else '' }}">
     </div>
 
     <div class="col-md-12 mb-4">
         <label for="observaciones" class="form-label">Observaciones Adicionales</label>
-        <textarea class="form-control" id="observaciones" name="observaciones" rows="3">{{ lote[9] if lote else '' }}</textarea>
+        <textarea class="form-control" id="observaciones" name="observaciones" rows="3">{{ lote[9] if lote and lote[9] else '' }}</textarea>
     </div>
 </div>
                     
 
                     <div class="d-flex justify-content-end gap-2">
                         <a href="{{ url_for('lotes') }}" class="btn btn-secondary">Cancelar</a>
-                        <button type="submit" class="btn btn-primary px-5">Guardar Registro de Lote</button>
+                        <button type="submit" class="btn btn-primary px-5">{{ 'Guardar Cambios' if lote else 'Guardar Registro de Lote' }}</button>
                     </div>
                 </form>
             </div>

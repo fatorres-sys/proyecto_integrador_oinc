@@ -4,6 +4,7 @@ from werkzeug.security import check_password_hash
 from flask_wtf import CSRFProtect 
 from config import config
 
+import json
 import pandas as pd
 from io import BytesIO
 
@@ -17,6 +18,27 @@ app.config['MYSQL_CUSTOM_OPTIONS'] = {"charset": "utf8mb4"}
 # Inicializar Base de Datos y Protección CSRF
 mysql = MySQL(app)
 csrf = CSRFProtect(app) 
+
+# Guarda en la tabla auditoria quién hizo el cambio y qué cambió.
+# No hace commit: se confirma junto con la operación principal.
+def registrar_auditoria(cursor, accion, numero_lote, antes=None, despues=None):
+    cursor.execute("""
+        INSERT INTO auditoria (id_usuario, accion, nombre_tabla, id_registro, datos_antiguos, datos_nuevos)
+        VALUES (%s, %s, 'lotes', %s, %s, %s)
+    """, (session['user_id'], accion, numero_lote,
+          json.dumps(antes, default=str, ensure_ascii=False) if antes else None,
+          json.dumps(despues, default=str, ensure_ascii=False) if despues else None))
+
+# Datos del lote que se comparan en la auditoría
+def datos_lote(cursor, numero_lote):
+    cursor.execute("""
+        SELECT propietario, granja, fecha_ingreso, cantidad_cerdos, peso_lote
+        FROM lotes WHERE numero_lote = %s
+    """, (numero_lote,))
+    fila = cursor.fetchone()
+    if fila is None:
+        return None
+    return dict(zip(('propietario', 'granja', 'fecha_ingreso', 'cantidad_cerdos', 'peso_lote'), fila))
 
 @app.route('/')
 def index():
@@ -52,6 +74,7 @@ def login():
 @app.route('/lotes')
 def lotes():
     if 'user_id' in session:
+        buscar = (request.args.get('buscar') or '').strip()
         try:
             cursor = mysql.connection.cursor()
             query = """
@@ -59,16 +82,18 @@ def lotes():
                        hora_ingreso, cantidad_cerdos, peso_lote, 
                        placa_vehiculo, nombre_conductor, observaciones 
                 FROM lotes 
+                WHERE numero_lote LIKE %s OR propietario LIKE %s OR granja LIKE %s
                 ORDER BY fecha_ingreso DESC
             """
-            cursor.execute(query)
+            patron = f"%{buscar}%"
+            cursor.execute(query, (patron, patron, patron))
             lista_lotes = cursor.fetchall()
-            return render_template('auth/lotes.html', lotes_data=lista_lotes)
+            return render_template('auth/lotes.html', lotes_data=lista_lotes, buscar=buscar)
             
         except Exception as e:
             print(f"Error al consultar lotes: {e}")
             flash("No se pudieron cargar los datos de los lotes.")
-            return render_template('auth/lotes.html', lotes_data=[])
+            return render_template('auth/lotes.html', lotes_data=[], buscar=buscar)
             
     return redirect(url_for('login'))
 
@@ -118,8 +143,10 @@ def crear_lote(id):
                 """, (numero_lote, propietario, granja, fecha_ingreso, hora_ingreso,
                       cantidad_cerdos, peso_lote, placa_vehiculo, nombre_conductor,
                       observaciones, session['user_id']))
+                registrar_auditoria(cursor, 'INSERT', numero_lote, despues=datos_lote(cursor, numero_lote))
                 flash("Lote registrado correctamente.")
             else:
+                antes = datos_lote(cursor, id)
                 cursor.execute("""
                     UPDATE lotes
                     SET propietario = %s, granja = %s, fecha_ingreso = %s, hora_ingreso = %s,
@@ -128,6 +155,7 @@ def crear_lote(id):
                     WHERE numero_lote = %s
                 """, (propietario, granja, fecha_ingreso, hora_ingreso, cantidad_cerdos,
                       peso_lote, placa_vehiculo, nombre_conductor, observaciones, id))
+                registrar_auditoria(cursor, 'UPDATE', id, antes=antes, despues=datos_lote(cursor, id))
                 flash("Lote actualizado correctamente.")
             mysql.connection.commit()
             return redirect(url_for('lotes'))
@@ -156,6 +184,35 @@ def crear_lote(id):
         lote_seleccionado = fila
 
     return render_template('auth/crear_lote.html', lote=lote_seleccionado)
+
+# Eliminar: solo por POST (lleva token CSRF) y solo el Administrador
+@app.route('/eliminar_lote/<int:id>', methods=['POST'])
+def eliminar_lote(id):
+    if 'user_id' not in session:
+        return redirect(url_for('login'))
+    if session.get('rol') != 1:
+        flash("Solo el Administrador puede eliminar lotes.")
+        return redirect(url_for('lotes'))
+
+    cursor = mysql.connection.cursor()
+    antes = datos_lote(cursor, id)
+    if antes is None:
+        flash("El lote solicitado no existe.")
+        return redirect(url_for('lotes'))
+    try:
+        cursor.execute("DELETE FROM lotes WHERE numero_lote = %s", (id,))
+        registrar_auditoria(cursor, 'DELETE', id, antes=antes)
+        mysql.connection.commit()
+        flash("Lote eliminado correctamente.")
+    except Exception as e:
+        mysql.connection.rollback()
+        print(f"Error al eliminar el lote: {e}")
+        # 1451: otra tabla (canales, remisiones...) depende de este lote
+        if e.args and e.args[0] == 1451:
+            flash("No se puede eliminar: el lote ya tiene registros asociados y se perdería la trazabilidad.")
+        else:
+            flash("No se pudo eliminar el lote.")
+    return redirect(url_for('lotes'))
 
 @app.route('/exportar_lotes')
 def exportar_lotes():
